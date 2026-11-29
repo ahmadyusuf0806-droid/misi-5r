@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misi 5R Cikarang</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lantai pabrik yang tertib, ramah, praktis; seperti briefing leader line
+   IDEA: papan kontrol visual (visual board) di samping stasiun kerja
+   PICTURE: stasiun kerja 3D penuh layar, panel misi menempel seperti papan line
+   COLOUR and TYPE: hijau lantai epoxy, putih panel, kuning safety sebagai aksen; Barlow Semi Condensed + Barlow
+   LAYOUT: adegan 3D penuh, panel misi kanan (bawah di ponsel), bar atas progres 5R */
+:root{color-scheme:light dark;
+--bg:light-dark(#dfe6e1,#0f1a16);--card:light-dark(#ffffff,#16231e);--ink:light-dark(#14221c,#e7efe9);
+--mute:light-dark(#53625b,#9fb2a8);--line:light-dark(#d5ddd8,#27392f);--green:light-dark(#1f6b52,#3fae86);
+--yellow:#f2c230;--red:light-dark(#c8372d,#ff6b5e);--ok:light-dark(#1f7a3f,#5ad08a);--soft:light-dark(#eef3f0,#1c2c25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,.cond{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;margin:0;line-height:1.1}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.btn{background:var(--green);color:#fff}
+.btn.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:var(--yellow);color:#1c1a10}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#ui{position:fixed;inset:0;pointer-events:none}
+#ui>*{pointer-events:auto}
+#top{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+ background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:0 6px 24px #0002}
+#brand{display:flex;flex-direction:column;margin-right:auto}
+#brand h1{font-size:22px}
+#brand small{color:var(--mute);font-size:13px}
+#chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600;border:1px solid var(--line)}
+.chip b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--line)}
+.chip.on{background:var(--yellow);color:#1c1a10;border-color:#d9a91c}
+.chip.on b{background:#1c1a10;color:var(--yellow)}
+.chip.done b{background:var(--ok);color:#fff}
+.pill{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.pill.ai{background:light-dark(#e3f4ec,#123326);color:var(--ok)}
+#score{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;font-size:20px;white-space:nowrap}
+#panel{position:absolute;right:12px;top:84px;bottom:76px;width:min(380px,calc(100vw - 24px));display:flex;flex-direction:column;
+ background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0003;overflow:hidden}
+#ph{padding:14px 16px 10px;border-bottom:4px solid var(--yellow);background:var(--green);color:#fff}
+#ph small{opacity:.85;font-size:13px}
+#ph h2{font-size:30px}
+#pb{padding:12px 16px;overflow:auto;flex:1}
+#inti{color:var(--mute);font-size:14px;margin:0 0 10px}
+#instr{margin:0 0 10px;white-space:pre-line}
+#tasks{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:6px}
+#tasks li{display:flex;gap:8px;align-items:flex-start;font-size:15px;background:var(--soft);padding:8px 10px;border-radius:8px}
+#tasks li::before{content:"";flex:none;width:16px;height:16px;margin-top:3px;border-radius:4px;border:2px solid var(--mute)}
+#tasks li.ok::before{background:var(--ok);border-color:var(--ok)}
+#fb{border-left:4px solid var(--line);padding:8px 10px;background:var(--soft);border-radius:0 8px 8px 0;font-size:15px;white-space:pre-wrap;display:none}
+#fb.good{border-color:var(--ok)}#fb.bad{border-color:var(--red)}#fb.ai{border-color:var(--yellow)}
+#fb:not(:empty){display:block}
+#std{display:none;margin:0 0 12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+#std div{display:flex;gap:10px;align-items:center;padding:6px 10px;border-top:1px solid var(--line)}
+#std div:first-child{border:0;font-weight:600;background:var(--soft)}
+#std i{width:28px;height:12px;border-radius:3px;flex:none}
+#kz{display:none;margin:0 0 12px}
+#kz textarea{width:100%;min-height:150px;border-radius:10px;border:1px solid var(--line);background:var(--soft);padding:10px;font-size:16px;resize:vertical}
+#acts{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px 14px;border-top:1px solid var(--line)}
+#acts button{flex:1 1 auto}
+#views{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 420px)}
+#views button{background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px #0002;font-size:15px}
+#views button.xr{background:#1c1a10;color:var(--yellow)}
+#chatBtn{position:absolute;right:12px;bottom:12px;width:min(380px,calc(100vw - 24px));background:var(--yellow);color:#1c1a10;box-shadow:0 6px 18px #0003}
+#chat{position:absolute;right:12px;bottom:68px;top:84px;width:min(380px,calc(100vw - 24px));display:none;flex-direction:column;
+ background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0004;overflow:hidden;z-index:5}
+#chat.open{display:flex}
+#chat header{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--green);color:#fff}
+#chat header h3{font-size:20px;margin-right:auto}
+#chat header button{background:#ffffff26;color:#fff;min-height:36px}
+#msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:88%;padding:8px 12px;border-radius:12px;font-size:15px;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:var(--green);color:#fff;border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+.msg.note{align-self:center;font-size:13px;color:var(--mute);background:none}
+#sugg{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
+#sugg button{min-height:34px;font-size:13px;font-weight:500;background:var(--soft);border:1px solid var(--line);padding:0 10px}
+#chatForm{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+#chatForm input{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--soft);padding:0 12px;font-size:16px}
+#modal{position:absolute;inset:0;display:none;place-items:center;background:#0b120f99;padding:16px;z-index:10}
+#modal.open{display:grid}
+#box{background:var(--card);border-radius:16px;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 60px #0006}
+#box .hd{padding:16px 20px;background:var(--green);color:#fff;border-bottom:4px solid var(--yellow)}
+#box .hd h2{font-size:28px}
+#box .hd small{opacity:.85}
+#box .bd{padding:16px 20px}
+#box .bd p{margin:0 0 12px}
+#box .opts{display:grid;gap:8px;padding:0 20px 20px}
+#box .opts button{text-align:left;padding:10px 14px;background:var(--soft);border:1px solid var(--line);font-weight:500}
+#box .opts button:hover{border-color:var(--green)}
+#box .opts button.pri{background:var(--green);color:#fff;text-align:center;font-weight:600}
+.scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 12px}
+.scen button{background:var(--soft);border:2px solid var(--line);text-align:left;padding:10px 12px;line-height:1.25;font-weight:600}
+.scen button small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.scen button.sel{border-color:var(--green);background:light-dark(#e3f4ec,#123326)}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--soft);padding:0 12px;font-size:16px}
+.audit{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 12px}
+.audit th,.audit td{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+.audit td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.audit tfoot td{font-weight:700;font-size:18px}
+.badge{display:inline-block;padding:6px 12px;border-radius:8px;background:var(--yellow);color:#1c1a10;font-weight:700;font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-size:20px}
+#toast{position:absolute;left:50%;top:92px;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:#14221c;color:#fff;font-weight:600;
+ box-shadow:0 8px 24px #0005;opacity:0;transition:opacity .2s;pointer-events:none;max-width:min(520px,80vw);text-align:center}
+#toast.show{opacity:1}#toast.good{background:var(--ok)}#toast.bad{background:var(--red)}
+.note{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:760px){
+ #top{top:8px;left:8px;right:8px;padding:6px 10px;gap:6px}
+ #brand{flex:1 0 100%}#brand h1{font-size:16px}#brand small{display:none}
+ .chip{padding:2px 6px;font-size:12px}.chip span{display:none}
+ #chips{margin-right:auto}.pill{font-size:12px;padding:3px 8px}#score{font-size:17px}
+ #panel{top:auto;bottom:64px;right:8px;left:8px;width:auto;max-height:44vh}
+ #ph{padding:8px 12px}#ph h2{font-size:22px}
+ #views{bottom:auto;top:82px;left:8px;max-width:calc(100vw - 16px)}
+ #views button{min-height:38px;font-size:13px;padding:0 10px}
+ #chatBtn{left:8px;right:8px;width:auto;bottom:8px}
+ #chat{left:8px;right:8px;width:auto;top:8px;bottom:60px}
+}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="ui">
+  <div id="top">
+    <div id="brand"><h1>Misi 5R: Stasiun Kerja Line 3</h1><small>PT Sinar Mitra Presisi (fiktif) · Kawasan Industri MM2100, Cikarang</small></div>
+    <div id="chips"></div>
+    <span id="aiPill" class="pill">Memeriksa AI…</span>
+    <span id="score">0/100</span>
+  </div>
+  <section id="panel" aria-live="polite">
+    <div id="ph"><small id="jp">Apel pagi</small><h2 id="mTitle">Siap mulai</h2></div>
+    <div id="pb">
+      <p id="inti"></p>
+      <p id="instr">Memuat stasiun kerja…</p>
+      <div id="std"></div>
+      <ul id="tasks"></ul>
+      <div id="kz">
+        <label for="kzText" class="cond" style="font-weight:600;display:block;margin-bottom:6px">Usulan kaizen kamu</label>
+        <textarea id="kzText" placeholder="Masalah: …&#10;Penyebab: …&#10;Usulan perbaikan: …&#10;Penanggung jawab dan waktu: …&#10;Dampak yang diharapkan: …"></textarea>
+      </div>
+      <div id="fb"></div>
+    </div>
+    <div id="acts"></div>
+  </section>
+  <div id="views">
+    <button id="vOp" type="button">Sudut operator</button>
+    <button id="vAll" type="button">Sudut atas</button>
+    <button id="vVR" class="xr" type="button">Mode VR</button>
+    <button id="vAR" class="xr" type="button">Mode AR</button>
+  </div>
+  <button id="chatBtn" type="button">Tanya Kang Dadan (tutor AI)</button>
+  <section id="chat" aria-label="Tutor AI">
+    <header><h3>Kang Dadan · Leader Line</h3><button id="chatX" type="button">Tutup</button></header>
+    <div id="msgs"></div>
+    <div id="sugg"></div>
+    <form id="chatForm"><input id="chatIn" autocomplete="off" placeholder="Tulis pertanyaan…" aria-label="Pertanyaan"><button class="btn" type="submit">Kirim</button></form>
+  </section>
+  <div id="modal" role="dialog" aria-modal="true"><div id="box"></div></div>
+  <div id="toast"></div>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
